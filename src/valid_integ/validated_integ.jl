@@ -132,11 +132,13 @@ function validated_step!(vB::Val{B}, f!,
         check_property::F) where {N,B,T,F}
 
     # One step integration (non-validated)
-    δt = TI.taylorstep!(vB, f!, t, x, dx, xaux, abstol, params, rv)
+    cache = (; t, x, dx, xaux, rv, parse_eqs = vB)
+    δt = TI.taylorstep!(cache, f!, abstol, params)
     f!(dx, x, params, t)  # Update last t coeff `dx[:][orderT]`
 
     # One step integration for the *initial box*
-    TI.taylorstep!(vB, f!, tI, xI, dxI, xauxI, abstol, params, rvI)
+    cacheI = (; t = tI, x = xI, dx = dxI, xaux = xauxI, rv = rvI, parse_eqs = vB)
+    TI.taylorstep!(cacheI, f!, abstol, params)
     f!(dxI, xI, params, tI)  # Update last t coeff `dxI[:][orderT+1]`
 
     # Step size

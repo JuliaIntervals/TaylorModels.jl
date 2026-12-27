@@ -344,7 +344,8 @@ function validated_step3!(vB::Val{B}, f!,
         t0::T, tmax::T, sign_tstep::Int,
         abstol::T, params,) where {B,T}
     # One step integration (non-validated)
-    δt = TI.taylorstep!(vB, f!, t, x, dx, xaux, abstol, params, rv)
+    cache = (; t, x, dx, xaux, rv, parse_eqs = vB)
+    δt = TI.taylorstep!(cache, f!, abstol, params)
     # Step size
     δt = min(δt, sign_tstep*(tmax-t0))
     δt = sign_tstep * δt
