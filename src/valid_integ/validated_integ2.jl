@@ -82,9 +82,9 @@ function _validated_integ2!(f!, q0, t0::T, tf::T, abstol::T, cacheVI::VectorCach
 
     # Integration
     nsteps = 1
-    VV = Val(parse_eqs)
+    cache = (; t, x, dx, xaux, rv, parse_eqs = Val(parse_eqs))
     while t0 * sign_tstep < tf * sign_tstep
-        δt = TI.taylorstep!(VV, f!, t, x, dx, xaux, abstol, params, rv)
+        δt = TI.taylorstep!(cache, f!, abstol, params)
         f!(dx, x, params, t)
 
         δt = min(δt, sign_tstep*(tf-t0))
